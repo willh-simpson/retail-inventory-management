@@ -2,7 +2,6 @@ package com.retail.inventory.order_service.infrastructure.messaging.producer;
 
 import com.retail.inventory.order_service.domain.model.event.EventVersion;
 import com.retail.inventory.order_service.domain.repository.event.EventVersionRepository;
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor

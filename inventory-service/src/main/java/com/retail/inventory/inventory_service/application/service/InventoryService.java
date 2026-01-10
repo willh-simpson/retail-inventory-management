@@ -22,7 +22,6 @@ import com.retail.inventory.inventory_service.domain.repository.inventory.Invent
 import com.retail.inventory.inventory_service.domain.repository.inventory.ProductRepository;
 import com.retail.inventory.inventory_service.domain.repository.order.ReservedInventoryRepository;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.InventoryEventProducer;
-import com.retail.inventory.inventory_service.infrastructure.model.order.ReservationReleasedEvent;
 import com.retail.inventory.inventory_service.infrastructure.model.order.StockCommitmentFailedEvent;
 import com.retail.inventory.inventory_service.infrastructure.model.order.StockCommittedEvent;
 import jakarta.transaction.Transactional;

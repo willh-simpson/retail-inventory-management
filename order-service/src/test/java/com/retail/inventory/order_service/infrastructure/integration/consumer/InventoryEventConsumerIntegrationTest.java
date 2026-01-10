@@ -89,14 +89,14 @@ public class InventoryEventConsumerIntegrationTest extends AbstractKafkaIntegrat
         Awaitility
                 .await()
                 .atMost(5, TimeUnit.SECONDS)
-                .untilAsserted(() -> {
+                .untilAsserted(() ->
                     verify(inventorySnapshotRepo).save(
                             argThat(snapshot ->
                                     snapshot.getProductSku().equals("00010001") &&
                                             snapshot.getQuantity() == 5
                             )
-                    );
-                });
+                    )
+                );
     }
 
     @Test

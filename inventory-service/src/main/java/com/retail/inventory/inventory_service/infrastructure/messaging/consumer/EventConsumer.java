@@ -1,13 +1,10 @@
 package com.retail.inventory.inventory_service.infrastructure.messaging.consumer;
 
 import com.retail.inventory.common.messaging.Envelope;
-import com.retail.inventory.inventory_service.domain.model.event.EventVersion;
 import com.retail.inventory.inventory_service.domain.model.event.ProcessedEvent;
 import com.retail.inventory.inventory_service.domain.repository.event.EventVersionRepository;
 import com.retail.inventory.inventory_service.domain.repository.event.ProcessedEventRepository;
 import lombok.AllArgsConstructor;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @AllArgsConstructor
 public abstract class EventConsumer {

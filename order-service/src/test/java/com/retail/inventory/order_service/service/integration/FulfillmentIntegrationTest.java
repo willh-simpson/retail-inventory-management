@@ -15,9 +15,7 @@ import com.retail.inventory.order_service.domain.repository.snapshot.fulfillment
 import com.retail.inventory.order_service.domain.repository.snapshot.inventory.CategorySnapshotRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.inventory.InventorySnapshotRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.inventory.ProductSnapshotRepository;
-import com.retail.inventory.order_service.infrastructure.messaging.consumer.order.OrderCreatedEventConsumer;
 import com.retail.inventory.order_service.infrastructure.messaging.producer.fulfillment.OrderFulfilledEventProducer;
-import com.retail.inventory.order_service.infrastructure.messaging.producer.order.OrderCreatedEventProducer;
 import com.retail.inventory.order_service.infrastructure.model.fulfillment.OrderFulfilledEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
