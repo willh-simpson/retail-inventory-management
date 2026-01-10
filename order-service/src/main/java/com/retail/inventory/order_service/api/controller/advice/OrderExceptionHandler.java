@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
+import java.util.Objects;
 
 @RestControllerAdvice
 public class OrderExceptionHandler {
@@ -18,17 +19,14 @@ public class OrderExceptionHandler {
         String message = ex.getMessage();
         InventoryReservationStatus status = InventoryReservationStatus.ERROR;
 
-        if (message.toLowerCase().contains("insufficient")) {
-            status = InventoryReservationStatus.INSUFFICIENT_STOCK;
-        } else if (message.toLowerCase().contains("out")) {
-            status = InventoryReservationStatus.OUT_OF_STOCK;
-        } else if (message.toLowerCase().contains("discontinued")) {
-            status = InventoryReservationStatus.DISCONTINUED;
+        if (message.toLowerCase().contains("failure")) {
+            status = InventoryReservationStatus.FAILURE;
         }
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(Map.of(
+                        "error", "reservation_failed",
                         "status", status,
                         "message", message
                 ));
@@ -39,8 +37,18 @@ public class OrderExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(Map.of(
-                        "error", "validation failed",
+                        "error", "validation_failed",
                         "message", ex.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> handleGeneric(Exception ex) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of(
+                        "error", "internal_error",
+                        "message", Objects.requireNonNullElse(ex.getMessage(), "Unexpected error")
                 ));
     }
 }

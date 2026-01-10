@@ -9,14 +9,22 @@ public enum EventType {
     // inventory events
     INVENTORY_CREATED,
     INVENTORY_UPDATED,
-    STOCK_ADDED,
+    INVENTORY_RESERVED,
+    INVENTORY_RESERVATION_RELEASED,
+    INVENTORY_COMMITTED,
+    INVENTORY_COMMITMENT_FAILED,
+
+    // category events
+    CATEGORY_CREATED,
+    CATEGORY_UPDATED,
 
     // order events
     ORDER_CREATED,
     ORDER_UPDATED,
     ORDER_CANCELLED,
 
-    // category events
-    CATEGORY_CREATED,
-    CATEGORY_UPDATED
+    // fulfillment events
+    ORDER_FULFILLMENT_STARTED,
+    ORDER_FULFILLED,
+    ORDER_FULFILLMENT_FAILED
 }

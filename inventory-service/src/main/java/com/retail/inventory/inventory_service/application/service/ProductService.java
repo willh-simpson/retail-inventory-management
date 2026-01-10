@@ -1,12 +1,15 @@
 package com.retail.inventory.inventory_service.application.service;
 
-import com.retail.inventory.inventory_service.api.dto.request.ProductRequestDto;
-import com.retail.inventory.inventory_service.api.dto.snapshot.ProductSnapshot;
-import com.retail.inventory.inventory_service.domain.model.Category;
-import com.retail.inventory.inventory_service.domain.model.Product;
-import com.retail.inventory.inventory_service.domain.repository.CategoryRepository;
-import com.retail.inventory.inventory_service.domain.repository.ProductRepository;
-import com.retail.inventory.inventory_service.infrastructure.messaging.ProductEventProducer;
+import com.retail.inventory.inventory_service.api.dto.inventory.request.ProductRequest;
+import com.retail.inventory.inventory_service.application.exception.ItemNotFoundException;
+import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
+import com.retail.inventory.inventory_service.application.exception.ValidationException;
+import com.retail.inventory.inventory_service.infrastructure.model.inventory.ProductSnapshot;
+import com.retail.inventory.inventory_service.domain.model.inventory.Category;
+import com.retail.inventory.inventory_service.domain.model.inventory.Product;
+import com.retail.inventory.inventory_service.domain.repository.inventory.CategoryRepository;
+import com.retail.inventory.inventory_service.domain.repository.inventory.ProductRepository;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.ProductEventProducer;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -33,12 +36,16 @@ public class ProductService {
         this.meterRegistry = meterRegistry;
     }
 
-    private Product fromRequestDto(ProductRequestDto req) {
+    private Product fromRequestDto(ProductRequest req) {
         Category category = categoryRepo
                 .findById(req.categoryId())
                 .orElseThrow(() -> {
                     meterRegistry.counter("products.errors", "type", "category_not_found").increment();
-                    return new RuntimeException("Category not found");
+                    return new ItemNotFoundException(
+                            ItemNotFoundException.ITEM_CATEGORY,
+                            ItemNotFoundException.TYPE_ID,
+                            req.categoryId().toString()
+                    );
                 });
 
         return new Product(req.id(), req.sku(), req.name(), req.description(), req.price(), category);
@@ -58,14 +65,18 @@ public class ProductService {
                     .findBySku(sku)
                     .orElseThrow(() -> {
                         meterRegistry.counter("products.errors", "type", "not_found").increment();
-                        return new RuntimeException("Product not found");
+                        return new ItemNotFoundException(
+                                ItemNotFoundException.ITEM_PRODUCT,
+                                ItemNotFoundException.TYPE_SKU,
+                                sku
+                        );
                     });
 
             meterRegistry.counter("products.found").increment();
 
             return product;
         } catch (Exception e) {
-            meterRegistry.counter("products.errors").increment();
+            meterRegistry.counter("products.errors", "type", "system_error").increment();
             throw e;
         } finally {
             long duration = System.currentTimeMillis() - start;
@@ -86,22 +97,38 @@ public class ProductService {
      * add product to "products" table
      *
      * @param req product to add
-     * @return product upon success
+     * @return product upon successful
      */
-    public Product addProduct(ProductRequestDto req) {
+    public Product addProduct(ProductRequest req) {
+        if (req.sku() == null || req.sku().isBlank()) {
+            throw new ValidationException(
+                    ValidationException.PRODUCT_SKU,
+                    ValidationException.EMPTY_STRING
+            );
+        }
+
+        if (req.price() <= 0) {
+            throw new ValidationException(
+                    ValidationException.PRODUCT_PRICE,
+                    ValidationException.ZERO_OR_LESS
+            );
+        }
+
+        if (productRepo.existsBySku(req.sku())) {
+            throw new ItemProcessingException(
+                    ItemProcessingException.ITEM_PRODUCT,
+                    ItemProcessingException.ALREADY_EXISTS,
+                    req.sku()
+            );
+        }
+
         Product product = fromRequestDto(req);
         Product saved = productRepo.save(product);
 
         // increment counter when a new product is added
         meterRegistry.counter("products.added").increment();
 
-        ProductSnapshot snapshot = new ProductSnapshot(
-                saved.getSku(),
-                saved.getName(),
-                saved.getDescription(),
-                saved.getPrice(),
-                Map.of("category", saved.getCategory().getName())
-        );
+        ProductSnapshot snapshot = ProductSnapshot.fromEntity(saved);
         eventProducer.publish(snapshot);
 
         return saved;
@@ -112,15 +139,34 @@ public class ProductService {
      *
      * @param id product id
      * @param price new price
-     * @return product upon success
+     * @return product upon successful
      */
     public Product updatePrice(Long id, double price) {
+        if (price <= 0) {
+            throw new ValidationException(
+                    ValidationException.PRODUCT_PRICE,
+                    ValidationException.ZERO_OR_LESS
+            );
+        }
+
         Product product = productRepo
                 .findById(id)
                 .orElseThrow(() -> {
                     meterRegistry.counter("products.errors", "type", "not_found").increment();
-                    return new RuntimeException("Product not found");
+                    return new ItemNotFoundException(
+                            ItemNotFoundException.ITEM_PRODUCT,
+                            ItemNotFoundException.TYPE_ID,
+                            id.toString()
+                    );
                 });
+
+        if (product.getPrice() == price) {
+            throw new ItemProcessingException(
+                    ItemProcessingException.ITEM_PRODUCT,
+                    ItemProcessingException.PRICE_SAME,
+                    String.valueOf(price)
+            );
+        }
 
         product.setPrice(price);
         meterRegistry.counter("products.price_updates").increment();
@@ -134,17 +180,15 @@ public class ProductService {
         return productRepo.findBySku(sku)
                 .map(p -> {
                     meterRegistry.counter("products.snapshot_requests").increment();
-                    return new ProductSnapshot(
-                            p.getSku(),
-                            p.getName(),
-                            p.getDescription(),
-                            p.getPrice(),
-                            Map.of("category", p.getCategory().getName())
-                    );
+                    return ProductSnapshot.fromEntity(p);
                 })
                 .orElseThrow(() -> {
                     meterRegistry.counter("products.errors", "type", "snapshot_not_found").increment();
-                    return new RuntimeException("Product not found");
+                    return new ItemNotFoundException(
+                            ItemNotFoundException.ITEM_PRODUCT,
+                            ItemNotFoundException.TYPE_SKU,
+                            sku
+                    );
                 });
     }
 }

@@ -2,12 +2,17 @@ package com.retail.inventory.order_service.domain.model.order;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+@NoArgsConstructor
+@Getter
 @Entity
 @Table(name = "orders")
 public class Order {
@@ -15,24 +20,39 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
+    @Column(name = "customer_id", nullable = false)
     private String customerId;
+    @Setter
+    @Column(name = "total", nullable = false)
     private double total;
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
     private OrderStatus status;
+    @Setter
     @CreationTimestamp
-    @Column(nullable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+    @Setter
+    @Column
+    private boolean isCreatedAndPublished;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
-    private List<OrderItem> items;
-
-    public Order() {
-
-    }
+    private List<OrderItem> items = new ArrayList<>();
 
     public Order(OrderStatus status, List<OrderItem> items) {
         this.status = status;
-        this.items = items;
+        this.isCreatedAndPublished = false;
+
+        this.customerId = "TEMPORARY"; // TODO: remove this once feature is implemented
+
+        addItems(items);
     }
 
     @Override
@@ -47,51 +67,16 @@ public class Order {
                 " }";
     }
 
-    public Long getId() {
-        return id;
+    public void addItems(List<OrderItem> items) {
+        items.forEach(this::addItem);
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(String customerId) {
-        this.customerId = customerId;
-    }
-
-    public double getTotal() {
-        return total;
-    }
-
-    public void setTotal(double total) {
-        this.total = total;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(OrderStatus status) {
-        this.status = status;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public List<OrderItem> getItems() {
-        return items;
+    public void addItem(OrderItem item) {
+        item.setOrder(this);
+        this.items.add(item);
     }
 
     public void setItems(List<OrderItem> items) {
-        this.items = new ArrayList<>(items); // ensure Order.items is a mutable list
+        this.items = new ArrayList<>(items); // Order.items must be mutable
     }
 }

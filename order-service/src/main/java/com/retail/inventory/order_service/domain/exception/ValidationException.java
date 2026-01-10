@@ -1,7 +1,5 @@
 package com.retail.inventory.order_service.domain.exception;
 
-import com.retail.inventory.order_service.api.dto.request.OrderItemRequest;
-
 public class ValidationException extends RuntimeException {
     public ValidationException(Message message) {
         super(message.toString());

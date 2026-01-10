@@ -1,10 +1,10 @@
 package com.retail.inventory.inventory_service.api.controller;
 
-import com.retail.inventory.inventory_service.api.dto.response.ProductDto;
-import com.retail.inventory.inventory_service.api.dto.request.ProductPriceRequest;
-import com.retail.inventory.inventory_service.api.dto.request.ProductRequestDto;
+import com.retail.inventory.inventory_service.api.dto.inventory.response.ProductResponse;
+import com.retail.inventory.inventory_service.api.dto.inventory.request.ProductPriceRequest;
+import com.retail.inventory.inventory_service.api.dto.inventory.request.ProductRequest;
 import com.retail.inventory.inventory_service.application.service.ProductService;
-import com.retail.inventory.inventory_service.domain.model.Product;
+import com.retail.inventory.inventory_service.domain.model.inventory.Product;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,34 +24,34 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductDto> addProduct(@RequestBody ProductRequestDto req) {
+    public ResponseEntity<ProductResponse> addProduct(@RequestBody ProductRequest req) {
         Product product = service.addProduct(req);
 
         // POST request needs to return HTTP 201 status if product was successfully created
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ProductDto.fromEntity(product));
+                .body(ProductResponse.fromEntity(product));
     }
 
     @GetMapping("/{sku}")
-    public ResponseEntity<ProductDto> getProduct(@PathVariable String sku) {
+    public ResponseEntity<ProductResponse> getProduct(@PathVariable String sku) {
         Product product = service.getProduct(sku);
 
         // ok() returns HTTP status 200
-        return ResponseEntity.ok(ProductDto.fromEntity(product));
+        return ResponseEntity.ok(ProductResponse.fromEntity(product));
     }
 
     @GetMapping
-    public ResponseEntity<List<ProductDto>> getAllProducts() {
+    public ResponseEntity<List<ProductResponse>> getAllProducts() {
         List<Product> products = service.getAllProducts();
 
-        return ResponseEntity.ok(ProductDto.fromEntityList(products));
+        return ResponseEntity.ok(ProductResponse.fromEntityList(products));
     }
 
     @PutMapping("/{id}/price")
-    public ResponseEntity<ProductDto> updatePrice(@PathVariable Long id, @RequestBody ProductPriceRequest req) {
+    public ResponseEntity<ProductResponse> updatePrice(@PathVariable Long id, @RequestBody ProductPriceRequest req) {
         Product product = service.updatePrice(id, req.price());
 
-        return ResponseEntity.ok(ProductDto.fromEntity(product));
+        return ResponseEntity.ok(ProductResponse.fromEntity(product));
     }
 }

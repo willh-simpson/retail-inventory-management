@@ -1,8 +1,9 @@
 package com.retail.inventory.order_service.api.controller;
 
-import com.retail.inventory.order_service.api.dto.request.OrderRequest;
-import com.retail.inventory.order_service.api.dto.response.OrderResponse;
-import com.retail.inventory.order_service.application.service.OrderService;
+import com.retail.inventory.order_service.api.dto.order.request.OrderRequest;
+import com.retail.inventory.order_service.api.dto.order.response.OrderResponse;
+import com.retail.inventory.order_service.api.dto.order.response.OrderStatusResponse;
+import com.retail.inventory.order_service.application.service.order.OrderService;
 import com.retail.inventory.order_service.domain.model.order.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,7 @@ public class OrderController {
                     .status(HttpStatus.CREATED)
                     .body(OrderResponse.fromEntity(order));
 
-            case PENDING_RETRY -> ResponseEntity
+            case PENDING_RETRY, FULFILLMENT_STARTED, COMPLETED -> ResponseEntity
                     .status(HttpStatus.ACCEPTED)
                     .body(OrderResponse.fromEntity(order));
 
@@ -41,5 +42,12 @@ public class OrderController {
         Order order = service.getById(id);
 
         return ResponseEntity.ok(OrderResponse.fromEntity(order));
+    }
+
+    @GetMapping("/{id}/status")
+    public ResponseEntity<OrderStatusResponse> getStatus(@PathVariable Long id) {
+        OrderStatusResponse res = service.getOrderStatus(id);
+
+        return ResponseEntity.ok(res);
     }
 }

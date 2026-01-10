@@ -1,33 +1,39 @@
 package com.retail.inventory.order_service.domain.model.order;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
+@NoArgsConstructor
+@Getter
 @Entity
-@Table(name = "order_retry_queue")
+@Table(name = "order_retries")
 public class OrderRetry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @ManyToOne
     @JoinColumn(name = "order_id")
     private Order order;
 
-    private Long retryCount;
-    private LocalDateTime createdAt;
-    private LocalDateTime lastAttemptedAt;
+    @Setter
+    @Column(name = "retry_count", nullable = false)
+    private int retryCount;
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+    @Column(name = "last_attempted_at", nullable = false)
+    private Instant lastAttemptedAt;
 
-    public OrderRetry() {
-
-    }
-
-    public OrderRetry(Order order, LocalDateTime createdAt) {
+    public OrderRetry(Order order, Instant createdAt) {
         this.order = order;
         this.createdAt = createdAt;
         this.lastAttemptedAt = createdAt; // prevent field from being null
-        this.retryCount = 0L;
+        this.retryCount = 0;
     }
 
     @Override
@@ -41,36 +47,8 @@ public class OrderRetry {
                 " }";
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Order getOrder() {
-        return order;
-    }
-
-    public void setOrder(Order order) {
-        this.order = order;
-    }
-
-    public Long getRetryCount() {
-        return retryCount;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getLastAttemptedAt() {
-        return lastAttemptedAt;
-    }
-
     public void incrementCount() {
         retryCount++;
-        lastAttemptedAt = LocalDateTime.now();
+        lastAttemptedAt = Instant.now();
     }
 }

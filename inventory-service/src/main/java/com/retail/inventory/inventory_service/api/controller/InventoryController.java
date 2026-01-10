@@ -1,13 +1,13 @@
 package com.retail.inventory.inventory_service.api.controller;
 
-import com.retail.inventory.common.messaging.InventoryReservationStatus;
-import com.retail.inventory.inventory_service.api.dto.request.InventoryReservationRequest;
-import com.retail.inventory.inventory_service.api.dto.response.InventoryItemDto;
-import com.retail.inventory.inventory_service.api.dto.request.InventoryRequestDto;
-import com.retail.inventory.inventory_service.api.dto.request.StockRequest;
-import com.retail.inventory.inventory_service.api.dto.response.InventoryReservationResponse;
+import com.retail.inventory.inventory_service.api.dto.order.request.ReservationRequest;
+import com.retail.inventory.inventory_service.api.dto.order.response.ReservationResponse;
+import com.retail.inventory.inventory_service.api.dto.order.request.CommitRequest;
+import com.retail.inventory.inventory_service.api.dto.order.response.CommitResponse;
+import com.retail.inventory.inventory_service.api.dto.inventory.response.InventoryItemResponse;
+import com.retail.inventory.inventory_service.api.dto.inventory.request.InventoryRequest;
 import com.retail.inventory.inventory_service.application.service.InventoryService;
-import com.retail.inventory.inventory_service.domain.model.InventoryItem;
+import com.retail.inventory.inventory_service.domain.model.inventory.InventoryItem;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,74 +28,57 @@ public class InventoryController {
     }
 
     @PostMapping
-    public ResponseEntity<InventoryItemDto> addInventoryItem(@RequestBody InventoryRequestDto req) {
+    public ResponseEntity<InventoryItemResponse> addInventoryItem(@RequestBody InventoryRequest req) {
         InventoryItem item = service.addInventoryItem(req);
 
-        // POST request needs to return HTTP status 201
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(InventoryItemDto.fromEntity(item));
+                .body(InventoryItemResponse.fromEntity(item));
     }
 
     @GetMapping("/{product_id}")
-    public ResponseEntity<InventoryItemDto> getInventoryItem(@PathVariable("product_id") Long productId) {
+    public ResponseEntity<InventoryItemResponse> getInventoryItem(@PathVariable("product_id") Long productId) {
         InventoryItem item = service.getInventoryItem(productId);
 
-        // ok() returns HTTP status 200
-        return ResponseEntity.ok(InventoryItemDto.fromEntity(item));
+        return ResponseEntity.ok(InventoryItemResponse.fromEntity(item));
     }
 
     @GetMapping("/sku/{product_sku}")
-    public ResponseEntity<InventoryItemDto> getInventoryItemBySku(@PathVariable("product_sku") String productSku) {
+    public ResponseEntity<InventoryItemResponse> getInventoryItemBySku(@PathVariable("product_sku") String productSku) {
         InventoryItem item = service.getInventoryItemBySku(productSku);
 
-        return ResponseEntity.ok(InventoryItemDto.fromEntity(item));
+        return ResponseEntity.ok(InventoryItemResponse.fromEntity(item));
     }
 
     @GetMapping
-    public ResponseEntity<List<InventoryItemDto>> getAllInventory() {
+    public ResponseEntity<List<InventoryItemResponse>> getAllInventory() {
         List<InventoryItem> items = service.getAllInventory();
 
-        return ResponseEntity.ok(InventoryItemDto.fromEntityList(items));
-    }
-
-    @PutMapping("/{product_id}/stock")
-    public ResponseEntity<InventoryItemDto> addStock(@PathVariable("product_id") Long productId, @RequestBody StockRequest req) {
-        InventoryItem item = service.addStock(productId, req.quantity());
-
-        return ResponseEntity.ok(InventoryItemDto.fromEntity(item));
+        return ResponseEntity.ok(InventoryItemResponse.fromEntityList(items));
     }
 
     @PutMapping("/reserve")
     @Transactional
-    public ResponseEntity<InventoryReservationResponse> reserveInventory(@RequestBody InventoryReservationRequest req) {
-        InventoryItem item = service.getInventoryItem(req.productId());
+    public ResponseEntity<ReservationResponse> reserve(@RequestBody ReservationRequest req) {
+        ReservationResponse res = service.reserveStock(req);
 
-        if (item.getQuantity() == 0) {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body(new InventoryReservationResponse(
-                            false,
-                            InventoryReservationStatus.OUT_OF_STOCK,
-                            "Out of stock"
-                    ));
+        if (!res.success()) {
+            return ResponseEntity.badRequest()
+                    .body(res);
+        } else {
+            return ResponseEntity.ok(res);
         }
+    }
 
-        if (item.getQuantity() < req.quantity()) {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body(new InventoryReservationResponse(
-                            false,
-                            InventoryReservationStatus.INSUFFICIENT_STOCK,
-                            "Insufficient stock. Available units: " + item.getQuantity()));
+    @PutMapping("/commit")
+    public ResponseEntity<CommitResponse> commit(@RequestBody CommitRequest req) {
+        CommitResponse res = service.commitStock(req);
+
+        if (!res.successful()) {
+            return ResponseEntity.badRequest()
+                    .body(res);
+        } else {
+            return ResponseEntity.ok(res);
         }
-
-        // subtract stock using addStock()
-        addStock(item.getProduct().getId(), new StockRequest(-req.quantity()));
-
-        return ResponseEntity.ok(new InventoryReservationResponse(
-                true,
-                InventoryReservationStatus.SUCCESS,
-                "Reserved"));
     }
 }

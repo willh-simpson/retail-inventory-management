@@ -2,7 +2,12 @@ package com.retail.inventory.order_service.domain.model.order;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@NoArgsConstructor
+@Getter
 @Entity
 @Table(name = "order_items")
 public class OrderItem {
@@ -10,18 +15,21 @@ public class OrderItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
+    @Column(name = "sku", nullable = false)
     private String sku;
+    @Setter
+    @Column(name = "quantity", nullable = false)
     private int quantity;
+    @Setter
+    @Column(name = "price", nullable = false)
     private double price;
 
+    @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
     @JsonBackReference
     private Order order;
-
-    protected OrderItem() {
-
-    }
 
     public OrderItem(String sku, int quantity, double price) {
         this.sku = sku;
@@ -29,43 +37,7 @@ public class OrderItem {
         this.price = price;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getSku() {
-        return sku;
-    }
-
-    public void setSku(String sku) {
-        this.sku = sku;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public void setPrice(double price) {
-        this.price = price;
-    }
-
-    public Order getOrder() {
-        return order;
-    }
-
-    public void setOrder(Order order) {
-        this.order = order;
+    public double getTotal() {
+        return quantity * price;
     }
 }

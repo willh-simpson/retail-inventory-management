@@ -5,7 +5,13 @@ spring:
     password: test
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
 
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration
+
   jpa:
+    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
     properties:
@@ -14,19 +20,43 @@ spring:
     show-sql: true
     generate-ddl: true
 
-    kafka:
-      bootstrap-servers: localhost:9092
-      consumer:
-        auto-offset-reset: earliest
-        group-id: test-group
-      producer:
-        key-serializer: org.apache.kafka.common.serialization.StringSerializer
-        value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      group-id: test-group
-      topics:
-        categorySnapshots: category-snapshots-test
-        inventorySnapshots: inventory-snapshots-test
-        productSnapshots: product-snapshots-test
+  kafka:
+    autoconfigure:
+      exclude:
+        - org.springframework.boot.autoconfigure.kafka.KafkaStreamsAutoConfiguration
+
+    admin:
+      auto-create: false
+
+    listener:
+      auto-startup: false
+
+    consumer:
+      auto-offset-reset: earliest
+      group-id: ${random.uuid}
+      properties:
+        spring.json.trusted.packages: "*"
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    topics:
+      categorySnapshots: snapshots.category.test
+      inventorySnapshots: snapshots.inventory.test
+      productSnapshots: snapshots.product.test
+
+      orderFulfilled: orders.fulfilled.test
+      orderFulfillmentFailed: orders.failed.fulfillment.test
+
+      reservedInventory: inventory.reservation.reserved.test
+      reservationReleased: inventory.reservation.released.test
+
+      stockCommitted: inventory.stock.committed.test
+      stockCommitmentFailed: inventory.stock.failed.commitment.test
+
+      outboxEvent: event.outbox.test
+
 
 logging:
   level:

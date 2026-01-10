@@ -1,16 +1,34 @@
 package com.retail.inventory.inventory_service.application.service;
 
-import com.retail.inventory.inventory_service.api.dto.request.InventoryRequestDto;
-import com.retail.inventory.inventory_service.api.dto.snapshot.InventorySnapshot;
-import com.retail.inventory.inventory_service.domain.model.InventoryItem;
-import com.retail.inventory.inventory_service.domain.model.Product;
-import com.retail.inventory.inventory_service.domain.repository.InventoryRepository;
-import com.retail.inventory.inventory_service.domain.repository.ProductRepository;
-import com.retail.inventory.inventory_service.infrastructure.messaging.InventoryEventProducer;
+import com.retail.inventory.common.messaging.InventoryReservationStatus;
+import com.retail.inventory.inventory_service.api.dto.order.request.ReservationRequest;
+import com.retail.inventory.inventory_service.api.dto.order.response.ReservationResponse;
+import com.retail.inventory.inventory_service.api.dto.order.request.CommitRequest;
+import com.retail.inventory.inventory_service.api.dto.inventory.request.InventoryRequest;
+import com.retail.inventory.inventory_service.api.dto.order.response.CommitResponse;
+import com.retail.inventory.inventory_service.application.exception.ItemNotFoundException;
+import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
+import com.retail.inventory.inventory_service.application.exception.ValidationException;
+import com.retail.inventory.inventory_service.domain.model.order.ReservationStatus;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.InventoryReservationEventProducer;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.ReservationReleasedEventProducer;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.StockCommittedEventProducer;
+import com.retail.inventory.inventory_service.infrastructure.model.inventory.InventorySnapshot;
+import com.retail.inventory.inventory_service.domain.model.inventory.InventoryItem;
+import com.retail.inventory.inventory_service.domain.model.inventory.Product;
+import com.retail.inventory.inventory_service.domain.model.order.ReservedInventory;
+import com.retail.inventory.inventory_service.infrastructure.model.order.InventoryReservationEvent;
+import com.retail.inventory.inventory_service.domain.repository.inventory.InventoryRepository;
+import com.retail.inventory.inventory_service.domain.repository.inventory.ProductRepository;
+import com.retail.inventory.inventory_service.domain.repository.order.ReservedInventoryRepository;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.InventoryEventProducer;
+import com.retail.inventory.inventory_service.infrastructure.model.order.ReservationReleasedEvent;
+import com.retail.inventory.inventory_service.infrastructure.model.order.StockCommitmentFailedEvent;
+import com.retail.inventory.inventory_service.infrastructure.model.order.StockCommittedEvent;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
 /**
  * implement application to server connection with "inventory" table in postgres db
@@ -19,25 +37,48 @@ import java.util.List;
 public class InventoryService {
     private final InventoryRepository invRepo;
     private final ProductRepository productRepo;
+    private final ReservedInventoryRepository reserveRepo;
 
-    private final InventoryEventProducer eventProducer;
+    private final InventoryEventProducer invEventProducer;
+    private final InventoryReservationEventProducer reserveEventProducer;
+    private final ReservationReleasedEventProducer releasedEventProducer;
+    private final StockCommittedEventProducer commitEventProducer;
 
-    public InventoryService(InventoryRepository invRepo, ProductRepository productRepo, InventoryEventProducer invEvent) {
+    public InventoryService(
+            InventoryRepository invRepo,
+            ProductRepository productRepo,
+            ReservedInventoryRepository reservedRepo,
+            InventoryEventProducer invEvent,
+            InventoryReservationEventProducer reserveEventProducer,
+            ReservationReleasedEventProducer releasedEventProducer,
+            StockCommittedEventProducer commitEventProducer
+    ) {
         this.invRepo = invRepo;
         this.productRepo = productRepo;
-        this.eventProducer = invEvent;
+        this.reserveRepo = reservedRepo;
+
+        this.invEventProducer = invEvent;
+        this.reserveEventProducer = reserveEventProducer;
+        this.releasedEventProducer = releasedEventProducer;
+        this.commitEventProducer = commitEventProducer;
     }
 
-    private InventoryItem fromRequestDto(InventoryRequestDto req) {
+    private InventoryItem fromRequestDto(InventoryRequest req) {
         Product product = productRepo
                 .findById(req.productId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() ->
+                        new ItemNotFoundException(
+                                ItemNotFoundException.ITEM_PRODUCT,
+                                ItemNotFoundException.TYPE_ID,
+                                req.productId().toString()
+                        )
+                );
 
         return new InventoryItem(req.id(), product, req.quantity(), req.location(), req.lastUpdated());
     }
 
     private InventoryItem publishInventoryEvent(InventoryItem item) {
-        eventProducer.publish(InventorySnapshot.fromEntity(item));
+        invEventProducer.publish(InventorySnapshot.fromEntity(item));
 
         return item;
     }
@@ -51,15 +92,24 @@ public class InventoryService {
     public InventoryItem getInventoryItem(Long productId) {
         return invRepo
                 .findByProductId(productId)
-                .orElseThrow(() -> new RuntimeException("Inventory item not found"));
+                .orElseThrow(() ->
+                        new ItemNotFoundException(
+                                ItemNotFoundException.ITEM_INVENTORY,
+                                ItemNotFoundException.TYPE_ID,
+                                productId.toString()
+                        )
+                );
     }
 
     public InventoryItem getInventoryItemBySku(String productSku) {
-        Product product = productRepo.findBySku(productSku)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
-
-        return invRepo.findByProductId(product.getId())
-                .orElseThrow(() -> new RuntimeException("Inventory item not found"));
+        return invRepo.findByProductSku(productSku)
+                .orElseThrow(() ->
+                        new ItemNotFoundException(
+                                ItemNotFoundException.ITEM_INVENTORY,
+                                ItemNotFoundException.TYPE_SKU,
+                                productSku
+                        )
+                );
     }
 
     /**
@@ -75,32 +125,305 @@ public class InventoryService {
      * add inventory information for a product
      *
      * @param req inventory information to add
-     * @return inventory item upon success
+     * @return inventory item upon successful
      */
-    public InventoryItem addInventoryItem(InventoryRequestDto req) {
+    public InventoryItem addInventoryItem(InventoryRequest req) {
         InventoryItem item = fromRequestDto(req);
         InventoryItem savedItem = invRepo.save(item);
 
         return publishInventoryEvent(savedItem);
     }
 
-    /**
-     * update product stock
-     *
-     * @param productId product_id matching products table
-     * @param quantity change in quantity
-     * @return inventory item upon success
-     */
-    public InventoryItem addStock(Long productId, int quantity) {
-        InventoryItem item = invRepo
-                .findByProductId(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+    @Transactional
+    public ReservationResponse reserveStock(ReservationRequest req) {
+        List<ReservedInventory> existingReservations = reserveRepo.findByOrderId(req.orderId());
+        for (ReservedInventory item : existingReservations) {
+            if (item.getStatus() == ReservationStatus.RESERVED) {
+                item.release();
+                reserveRepo.save(item);
+            }
+        }
 
-        item.setQuantity(item.getQuantity() + quantity);
-        item.setLastUpdated(LocalDateTime.now());
+        if (req.items() == null || req.items().isEmpty()) {
+            throw new ValidationException(
+                    ValidationException.INVENTORY_RESERVATION,
+                    ValidationException.EMPTY_LIST
+            );
+        }
 
-        InventoryItem savedItem = invRepo.save(item);
+        Set<String> seenItems = new HashSet<>();
+        for (ReservationRequest.ReservationLineItem item : req.items()) {
+            if (item.quantity() <= 0) {
+                throw new ValidationException(
+                        ValidationException.INVENTORY_RESERVATION_ITEM,
+                        ValidationException.EMPTY_QUANTITY,
+                        String.valueOf(item.quantity())
+                );
+            }
 
-        return publishInventoryEvent(savedItem);
+            if (!seenItems.add(item.sku())) {
+                throw new ValidationException(
+                        ValidationException.INVENTORY_RESERVATION_ITEM,
+                        ValidationException.DUPLICATE_ITEM,
+                        item.sku()
+                );
+            }
+        }
+
+        // build list of problematic items
+        List<InventoryItem> badProducts = new ArrayList<>();
+
+        for (ReservationRequest.ReservationLineItem item : req.items()) {
+            InventoryItem product = invRepo.findByProductSku(item.sku())
+                    .orElse(InventoryItem.doesNotExist(item.sku(), item.quantity()));
+
+            if (product.getId() == -1 || getAvailableQuantity(item.sku()) < item.quantity()) {
+                badProducts.add(product);
+            }
+        }
+
+        if (!badProducts.isEmpty()) {
+            return ReservationResponse.badRequest(req.orderId(), badProducts);
+        }
+
+        // persist to ReservedInventoryRepository
+        List<ReservedInventory> reservations = new ArrayList<>();
+        for (ReservationRequest.ReservationLineItem item : req.items()) {
+            reservations.add(
+                    new ReservedInventory(
+                            req.orderId(),
+                            item.sku(),
+                            item.quantity()
+                    )
+            );
+        }
+
+        reserveRepo.saveAll(reservations);
+
+        // emit kafka event
+        reserveEventProducer.publish(new InventoryReservationEvent(
+                req.orderId(),
+                reservations
+                        .stream()
+                        .map(r -> new InventoryReservationEvent.ReservationLineItem(r.getSku(), r.getQuantity()))
+                        .toList()
+        ));
+
+        return new ReservationResponse(
+                req.orderId(),
+                true,
+                InventoryReservationStatus.SUCCESS,
+                reservations
+                        .stream()
+                        .map(r -> new ReservationResponse.ReservationLineItem(r.getSku(), r.getQuantity()))
+                        .toList(),
+                Collections.emptyMap()
+        );
+    }
+
+    @Transactional
+    public void releaseReservation(Long orderId, String reason) {
+        List<ReservedInventory> reservations = reserveRepo.findByOrderId(orderId);
+
+        boolean wasReleased = false;
+        for (ReservedInventory item : reservations) {
+            if (item.getStatus() == ReservationStatus.COMMITTED || item.getStatus() == ReservationStatus.RELEASED) {
+                continue;
+            }
+
+            item.release();
+            reserveRepo.save(item);
+
+            wasReleased = true;
+        }
+
+        if (wasReleased) {
+            releasedEventProducer.publish(
+                    orderId,
+                    reason
+            );
+        }
+    }
+
+    @Transactional
+    public CommitResponse commitStock(CommitRequest req) {
+        List<ReservedInventory> reservations = reserveRepo.findByOrderId(req.orderId());
+
+        if (reservations.isEmpty()) {
+            throw new ItemNotFoundException(
+                    ItemNotFoundException.ITEM_RESERVATION,
+                    ItemNotFoundException.TYPE_ORDER_ID,
+                    req.orderId().toString()
+            );
+        }
+
+        // return map->list of items that could not be processed to communicate all failures with frontend
+        List<ReservedInventory> goodItems = new ArrayList<>(); // items already committed or released will not trigger a failure unless entire order is affected. this list is necessary to ensure committed or released items are not processed
+        List<InventoryItem> alreadyCommittedItems = new ArrayList<>();
+        List<InventoryItem> alreadyReleased = new ArrayList<>();
+        List<InventoryItem> badItems = new ArrayList<>();
+
+        boolean containsDneItems = false;
+        boolean containsInsufficientStockItems = false;
+        for (ReservedInventory reservedItem : reservations) {
+            if (reservedItem.getStatus() == ReservationStatus.COMMITTED) {
+                alreadyCommittedItems.add(reservationToItem(reservedItem));
+
+                continue;
+            }
+            if (reservedItem.getStatus() == ReservationStatus.RELEASED) {
+                alreadyReleased.add(reservationToItem(reservedItem));
+
+                continue;
+            }
+
+            InventoryItem item = invRepo.findByProductSku(reservedItem.getSku())
+                    .orElse(InventoryItem.doesNotExist(reservedItem.getSku(), reservedItem.getQuantity()));
+
+            if (Objects.equals(item.getId(), InventoryItem.DNE_ID)) {
+                badItems.add(item);
+                containsDneItems = true;
+
+                continue;
+            }
+
+            if (item.getQuantity() < reservedItem.getQuantity()) {
+                badItems.add(item);
+                containsInsufficientStockItems = true;
+
+                continue;
+            }
+
+            goodItems.add(reservedItem);
+        }
+
+        // if inventory has already been committed then treat it as a successful,
+        // but updatedQuantities should be an empty list in order to signal the items were already committed
+        if (alreadyCommittedItems.size() == reservations.size()) {
+            commitEventProducer.publish(
+                    new StockCommittedEvent(
+                            req.orderId(),
+                            Collections.emptyList()
+                    )
+            );
+
+            return new CommitResponse(
+                    req.orderId(),
+                    true,
+                    Collections.emptyList(),
+                    Collections.emptyMap()
+            );
+        }
+        // only throw if every item in reservation was released
+        if (alreadyReleased.size() == reservations.size()) {
+            throw new ItemProcessingException(
+                    ItemProcessingException.ITEM_RESERVATION,
+                    ItemProcessingException.ALREADY_RELEASED,
+                    req.orderId().toString()
+            );
+        }
+
+        if (!badItems.isEmpty()) {
+            String failureReason;
+            if (containsInsufficientStockItems && containsDneItems) {
+                failureReason = StockCommitmentFailedEvent.INSUFFICIENT_AND_NOT_FOUND;
+            } else if (containsInsufficientStockItems) {
+                failureReason = StockCommitmentFailedEvent.INSUFFICIENT_INVENTORY;
+            } else {
+                failureReason = StockCommitmentFailedEvent.ITEMS_NOT_FOUND;
+            }
+
+            commitEventProducer.publish(
+                    new StockCommitmentFailedEvent(
+                            req.orderId(),
+                            failureReason
+                    )
+            );
+
+            return CommitResponse.badRequest(
+                    req.orderId(),
+                    badItems
+            );
+        }
+
+        // deduct real inventory now, only from good items within reservation
+        List<CommitResponse.CommitLineItem> updatedQuantities = new ArrayList<>();
+        for (ReservedInventory reservedItem : goodItems) {
+            InventoryItem item = invRepo.findByProductSku(reservedItem.getSku())
+                    // product existing was already validated so this should never be reached
+                    .orElseThrow(() ->
+                            new ItemNotFoundException(
+                                    ItemNotFoundException.ITEM_INVENTORY,
+                                    ItemNotFoundException.TYPE_SKU,
+                                    reservedItem.getSku()
+                            )
+                    );
+
+            item.setQuantity(item.getQuantity() - reservedItem.getQuantity());
+            invRepo.save(item);
+
+            reservedItem.commit();
+            reserveRepo.save(reservedItem);
+
+            updatedQuantities.add(
+                    new CommitResponse.CommitLineItem(
+                            item.getProduct().getSku(),
+                            item.getQuantity()
+                    )
+            );
+        }
+
+        commitEventProducer.publish(
+                new StockCommittedEvent(
+                        req.orderId(),
+                        updatedQuantities
+                                .stream()
+                                .map(item ->
+                                        new StockCommittedEvent.CommitLineItem(
+                                                item.sku(),
+                                                item.quantity()
+                                        )
+                                )
+                                .toList()
+                )
+        );
+
+        return new CommitResponse(
+                req.orderId(),
+                true,
+                updatedQuantities,
+                Collections.emptyMap()
+        );
+    }
+
+    public int getAvailableQuantity(String sku) {
+        int total = invRepo
+                .findByProductSku(sku)
+                .orElseThrow(() ->
+                        new ItemNotFoundException(
+                                ItemNotFoundException.ITEM_INVENTORY,
+                                ItemNotFoundException.TYPE_SKU,
+                                sku
+                        )
+                )
+                .getQuantity();
+        int reserved = reserveRepo.sumActiveReservationsForSku(sku);
+
+        return total - reserved;
+    }
+
+    private InventoryItem reservationToItem(ReservedInventory item) {
+        return new InventoryItem(
+                new Product(
+                        item.getSku(),
+                        null,
+                        null,
+                        0,
+                        null
+                ),
+                item.getQuantity(),
+                null, // location tag may need to be updated
+                item.getCreatedAt()
+        );
     }
 }

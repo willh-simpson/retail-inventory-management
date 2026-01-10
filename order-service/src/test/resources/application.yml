@@ -8,14 +8,9 @@ spring:
   autoconfigure:
     exclude:
       - io.github.resilience4j.springboot3.micrometer.autoconfigure.Resilience4jMicrometerAutoConfiguration
-      # - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
-      # - org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration
 
-  # data:
-  #   mongodb:
-  #     host: localhost
-  #     port: 27018
-  #     database: testdb
 
   jpa:
     defer-datasource-initialization: true
@@ -27,18 +22,42 @@ spring:
     show-sql: true
 
   kafka:
-    bootstrap-servers: localhost:9092
+    admin:
+      auto-create: false
+
+    listener:
+      auto-startup: false
+
     consumer:
       auto-offset-reset: earliest
-      group-id: test-group
+      group-id: ${random.uuid}
+      properties:
+        spring.json.trusted.packages: "*"
+
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-    groupId: test-group
+
     topics:
-      categorySnapshots: category-snapshots-test
-      inventorySnapshots: inventory-snapshots-test
-      productSnapshots: product-snapshots-test
+      categorySnapshots: snapshots.category.test
+      inventorySnapshots: snapshots.inventory.test
+      productSnapshots: snapshots.product.test
+
+      orderCreated: orders.created.test
+      orderFulfilled: orders.fulfilled.test
+      orderFulfillmentFailed: orders.failed.fulfillment.test
+
+      reservedInventory: inventory.reservation.reserved.test
+      reservationReleased: inventory.reservation.released.test
+
+      stockCommitted: inventory.stock.committed.test
+      stockCommitmentFailed: inventory.stock.failed.commitment.test
+
+      outboxEvent: event.outbox.test
+
+    autoconfigure:
+      exclude:
+        - org.springframework.boot.autoconfigure.kafka.KafkaStreamsAutoConfiguration
 
   resilience4j:
     metrics:
@@ -49,6 +68,10 @@ spring:
       export:
         simple:
           enabled: false
+
+inventory:
+  service:
+    url: http://localhost:8081/api/inventory
 
 logging:
   level:
