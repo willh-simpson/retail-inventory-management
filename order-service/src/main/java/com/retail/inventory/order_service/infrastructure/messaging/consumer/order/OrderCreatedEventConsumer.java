@@ -2,8 +2,8 @@ package com.retail.inventory.order_service.infrastructure.messaging.consumer.ord
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.retail.inventory.common.messaging.Envelope;
-import com.retail.inventory.order_service.domain.repository.event.EventVersionRepository;
-import com.retail.inventory.order_service.domain.repository.event.ProcessedEventRepository;
+import com.retail.inventory.order_service.infrastructure.event.repository.EventVersionRepository;
+import com.retail.inventory.order_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.order_service.infrastructure.messaging.consumer.EventConsumer;
 import com.retail.inventory.order_service.infrastructure.model.order.OrderCreatedEvent;
 import com.retail.inventory.order_service.application.service.fulfillment.FulfillmentService;
@@ -54,9 +54,7 @@ public class OrderCreatedEventConsumer extends EventConsumer {
             return;
         }
 
-        System.out.println("===================== CALLING FULFILLMENT SERVICE ======================");
         fulfillmentService.startFulfillment(event.orderId().toString());
-        System.out.println("====================== RETURNED FROM FULFILLMENT =========================");
 
         saveEvent(envelope);
     }

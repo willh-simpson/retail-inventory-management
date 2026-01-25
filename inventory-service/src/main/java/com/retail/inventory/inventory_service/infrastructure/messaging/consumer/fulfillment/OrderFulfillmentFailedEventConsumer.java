@@ -2,8 +2,8 @@ package com.retail.inventory.inventory_service.infrastructure.messaging.consumer
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.retail.inventory.common.messaging.Envelope;
-import com.retail.inventory.inventory_service.domain.repository.event.EventVersionRepository;
-import com.retail.inventory.inventory_service.domain.repository.event.ProcessedEventRepository;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.EventVersionRepository;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.inventory_service.infrastructure.messaging.consumer.EventConsumer;
 import com.retail.inventory.inventory_service.infrastructure.model.fulfillment.OrderFulfillmentFailedEvent;
 import com.retail.inventory.inventory_service.application.service.InventoryService;

@@ -8,7 +8,6 @@ import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.util.Optional;
 
 @Service
@@ -41,13 +40,7 @@ public class InventoryService extends SnapshotService<InventorySnapshot> {
         if (inventory != null) {
             return snapshotRepo.save(inventory);
         } else {
-            return new InventorySnapshot(
-                    productSku,
-                    0,
-                    "",
-                    Instant.now(),
-                    ExceptionVersion.LOCAL_CACHE_FAILURE.getVersion()
-            );
+            return InventorySnapshot.failure(productSku, ExceptionVersion.LOCAL_CACHE_FAILURE);
         }
     }
 
@@ -56,21 +49,9 @@ public class InventoryService extends SnapshotService<InventorySnapshot> {
     public InventorySnapshot getFallback(String productSku, Throwable t) {
         try {
             return snapshotRepo.findByProductSku(productSku)
-                    .orElse(new InventorySnapshot(
-                            productSku,
-                            0,
-                            "",
-                            Instant.now(),
-                            ExceptionVersion.LOCAL_CACHE_FAILURE.getVersion()
-                    ));
+                    .orElse(InventorySnapshot.failure(productSku, ExceptionVersion.LOCAL_CACHE_FAILURE));
         } catch (Exception e) {
-            return new InventorySnapshot(
-                    productSku,
-                    0,
-                    "",
-                    Instant.now(),
-                    ExceptionVersion.SERVICE_FAILURE.getVersion()
-            );
+            return InventorySnapshot.failure(productSku, ExceptionVersion.SERVICE_FAILURE);
         }
     }
 }

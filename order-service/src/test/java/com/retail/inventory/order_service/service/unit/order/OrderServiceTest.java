@@ -13,7 +13,6 @@ import com.retail.inventory.order_service.domain.model.order.Order;
 import com.retail.inventory.order_service.domain.model.order.OrderItem;
 import com.retail.inventory.order_service.domain.model.order.OrderStatus;
 import com.retail.inventory.order_service.domain.repository.order.OrderRepository;
-import com.retail.inventory.order_service.domain.repository.order.RetryRepository;
 import com.retail.inventory.order_service.infrastructure.messaging.producer.order.OrderCreatedEventProducer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,8 +40,6 @@ public class OrderServiceTest {
     private ReservationService resService;
     @Mock
     private OrderCreatedEventProducer eventProducer;
-    @Mock
-    private RetryRepository retryRepo;
 
     @InjectMocks
     private OrderService orderService;

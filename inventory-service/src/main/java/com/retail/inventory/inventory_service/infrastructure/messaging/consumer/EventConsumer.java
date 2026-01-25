@@ -1,9 +1,9 @@
 package com.retail.inventory.inventory_service.infrastructure.messaging.consumer;
 
 import com.retail.inventory.common.messaging.Envelope;
-import com.retail.inventory.inventory_service.domain.model.event.ProcessedEvent;
-import com.retail.inventory.inventory_service.domain.repository.event.EventVersionRepository;
-import com.retail.inventory.inventory_service.domain.repository.event.ProcessedEventRepository;
+import com.retail.inventory.inventory_service.infrastructure.event.model.ProcessedEvent;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.EventVersionRepository;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.ProcessedEventRepository;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor

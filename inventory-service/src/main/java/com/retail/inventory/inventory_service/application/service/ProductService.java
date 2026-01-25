@@ -1,5 +1,6 @@
 package com.retail.inventory.inventory_service.application.service;
 
+import com.retail.inventory.common.messaging.model.EventType;
 import com.retail.inventory.inventory_service.api.dto.inventory.request.ProductRequest;
 import com.retail.inventory.inventory_service.application.exception.ItemNotFoundException;
 import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
@@ -128,7 +129,7 @@ public class ProductService {
         meterRegistry.counter("products.added").increment();
 
         ProductSnapshot snapshot = ProductSnapshot.fromEntity(saved);
-        eventProducer.publish(snapshot);
+        eventProducer.publish(snapshot, EventType.PRODUCT_CREATED);
 
         return saved;
     }

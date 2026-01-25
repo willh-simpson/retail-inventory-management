@@ -50,7 +50,7 @@ public class CategoryServiceTest {
 
         assertThat(result.getName()).isEqualTo("test");
         verify(repo).save(any(Category.class));
-        verify(eventProducer).publish(any());
+        verify(eventProducer).publish(any(), any());
     }
 
     @Test

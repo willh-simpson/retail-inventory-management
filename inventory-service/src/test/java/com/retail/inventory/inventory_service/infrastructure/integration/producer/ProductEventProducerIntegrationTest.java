@@ -1,7 +1,8 @@
 package com.retail.inventory.inventory_service.infrastructure.integration.producer;
 
-import com.retail.inventory.inventory_service.domain.model.event.EventVersion;
-import com.retail.inventory.inventory_service.domain.repository.event.EventVersionRepository;
+import com.retail.inventory.common.messaging.model.EventType;
+import com.retail.inventory.inventory_service.infrastructure.event.model.EventVersion;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.EventVersionRepository;
 import com.retail.inventory.inventory_service.infrastructure.config.TestTopicConfig;
 import com.retail.inventory.inventory_service.infrastructure.config.TestTopicsProperties;
 import com.retail.inventory.inventory_service.infrastructure.integration.AbstractKafkaIntegrationTest;
@@ -34,7 +35,7 @@ public class ProductEventProducerIntegrationTest extends AbstractKafkaIntegratio
                 Map.of("category", "test cat")
         );
 
-        producer.publish(snapshot);
+        producer.publish(snapshot, EventType.PRODUCT_CREATED);
 
         EventVersion ev = evRepo
                 .findById(

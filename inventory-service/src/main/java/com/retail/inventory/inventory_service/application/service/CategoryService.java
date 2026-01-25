@@ -1,5 +1,6 @@
 package com.retail.inventory.inventory_service.application.service;
 
+import com.retail.inventory.common.messaging.model.EventType;
 import com.retail.inventory.inventory_service.api.dto.inventory.request.CategoryRequest;
 import com.retail.inventory.inventory_service.application.exception.ItemNotFoundException;
 import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
@@ -28,6 +29,12 @@ public class CategoryService {
 
     private Category fromRequestDto(CategoryRequest req) {
         return new Category(req.id(), req.name(), req.description());
+    }
+
+    private Category publishCategoryEvent(Category category, EventType eventType) {
+        eventProducer.publish(CategorySnapshot.fromEntity(category), eventType);
+
+        return category;
     }
 
     public Category getCategory(String name) {
@@ -65,13 +72,7 @@ public class CategoryService {
         Category category = fromRequestDto(req);
         Category saved = repo.save(category);
 
-        CategorySnapshot snapshot = new CategorySnapshot(
-                saved.getName(),
-                saved.getDescription()
-        );
-        eventProducer.publish(snapshot);
-
-        return saved;
+        return publishCategoryEvent(saved, EventType.CATEGORY_CREATED);
     }
 
     public Category changeName(Long id, String name) {
@@ -101,7 +102,8 @@ public class CategoryService {
                 );
 
         category.setName(name);
+        Category saved = repo.save(category);
 
-        return repo.save(category);
+        return publishCategoryEvent(saved, EventType.CATEGORY_UPDATED);
     }
 }

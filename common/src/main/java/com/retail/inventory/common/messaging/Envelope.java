@@ -4,12 +4,14 @@ import com.retail.inventory.common.messaging.model.EventType;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.time.Instant;
 
 @Setter
 @Getter
 @Builder
+@ToString
 public class Envelope<T> {
     private String eventId;
     private EventType eventType;

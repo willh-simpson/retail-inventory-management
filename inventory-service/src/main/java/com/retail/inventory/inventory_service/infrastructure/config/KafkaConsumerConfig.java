@@ -19,6 +19,7 @@ import java.util.Map;
 @EnableKafka
 @Configuration
 public class KafkaConsumerConfig {
+
     @Bean
     public ConsumerFactory<String, Envelope<?>> consumerFactory(
             KafkaProperties properties,

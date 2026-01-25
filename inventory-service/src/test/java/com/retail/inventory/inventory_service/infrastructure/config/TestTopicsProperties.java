@@ -14,6 +14,7 @@ public record TestTopicsProperties(
 
         String reservedInventory,
         String reservationReleased,
+        String inventoryAvailabilityUpdated,
 
         String stockCommitted,
         String stockCommitmentFailed,

@@ -6,7 +6,7 @@ public record CategorySnapshot(
         String name,
         String description
 ) {
-    public CategorySnapshot fromEntity(Category category) {
+    public static CategorySnapshot fromEntity(Category category) {
         return new CategorySnapshot(category.getName(), category.getDescription());
     }
 }

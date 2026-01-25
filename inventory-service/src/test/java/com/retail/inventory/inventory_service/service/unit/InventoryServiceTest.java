@@ -15,9 +15,11 @@ import com.retail.inventory.inventory_service.domain.model.order.ReservedInvento
 import com.retail.inventory.inventory_service.domain.repository.inventory.InventoryRepository;
 import com.retail.inventory.inventory_service.domain.repository.inventory.ProductRepository;
 import com.retail.inventory.inventory_service.domain.repository.order.ReservedInventoryRepository;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.InventoryAvailabilityUpdatedEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.InventoryEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.InventoryReservationEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.StockCommittedEventProducer;
+import com.retail.inventory.inventory_service.infrastructure.model.order.StockCommittedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -46,7 +48,9 @@ class InventoryServiceTest {
     @Mock
     private InventoryReservationEventProducer reserveEventProducer;
     @Mock
-    private StockCommittedEventProducer committEventProducer;
+    private StockCommittedEventProducer commitEventProducer;
+    @Mock
+    private InventoryAvailabilityUpdatedEventProducer availabilityEventProducer;
 
     @InjectMocks
     private InventoryService service;
@@ -81,6 +85,8 @@ class InventoryServiceTest {
                 .thenReturn(Optional.of(product));
         when(invRepo.save(any()))
                 .thenReturn(item);
+        when(invRepo.findByProductSku(item.getProduct().getSku()))
+                .thenReturn(Optional.of(item));
 
         InventoryItem result = service.addInventoryItem(
                 new InventoryRequest(
@@ -93,7 +99,7 @@ class InventoryServiceTest {
         );
 
         assertThat(result.getQuantity()).isEqualTo(5);
-        verify(invEventProducer).publish(any());
+        verify(invEventProducer).publish(any(), any());
     }
 
     @Test
@@ -123,6 +129,7 @@ class InventoryServiceTest {
         assertThat(res.success()).isTrue();
         verify(reserveRepo).saveAll(any());
         verify(reserveEventProducer).publish(any());
+        verify(availabilityEventProducer).publish(any());
     }
 
     @Test
@@ -202,6 +209,8 @@ class InventoryServiceTest {
         assertThat(res.successful()).isTrue();
         verify(invRepo).save(any());
         verify(reserveRepo).save(any());
+        verify(commitEventProducer).publish(any(StockCommittedEvent.class));
+        verify(availabilityEventProducer).publish(any());
     }
 
     @Test
@@ -220,23 +229,5 @@ class InventoryServiceTest {
                 )
         )
                 .isInstanceOf(ItemNotFoundException.class);
-
-//        when(reserveRepo.findByOrderId(99L))
-//                .thenReturn(List.of());
-//
-//        CommitResponse res = service.commitStock(
-//                new CommitRequest(
-//                        99L,
-//                        List.of(
-//                                new CommitRequest.CommitLineItem(
-//                                        "00589837",
-//                                        4
-//                                )
-//                        )
-//                )
-//        );
-//
-//        assertThat(res.successful()).isFalse();
-//        assertThat(res.badItems().size()).isEqualTo(1);
     }
 }

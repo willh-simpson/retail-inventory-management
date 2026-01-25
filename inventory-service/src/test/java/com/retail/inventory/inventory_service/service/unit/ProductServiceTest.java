@@ -86,7 +86,7 @@ class ProductServiceTest {
         );
 
         assertThat(result.getSku()).isEqualTo("00589837");
-        verify(eventProducer).publish(any());
+        verify(eventProducer).publish(any(), any());
     }
 
     @Test

@@ -3,9 +3,9 @@ package com.retail.inventory.order_service.infrastructure.messaging.consumer.inv
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.retail.inventory.common.messaging.Envelope;
 import com.retail.inventory.order_service.api.dto.inventory.InventorySnapshotDto;
-import com.retail.inventory.order_service.domain.repository.event.EventVersionRepository;
+import com.retail.inventory.order_service.infrastructure.event.repository.EventVersionRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.inventory.InventorySnapshotRepository;
-import com.retail.inventory.order_service.domain.repository.event.ProcessedEventRepository;
+import com.retail.inventory.order_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.order_service.infrastructure.messaging.consumer.EventConsumer;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;

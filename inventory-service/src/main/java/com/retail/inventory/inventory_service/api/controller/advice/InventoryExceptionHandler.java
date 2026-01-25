@@ -1,5 +1,6 @@
 package com.retail.inventory.inventory_service.api.controller.advice;
 
+import com.retail.inventory.inventory_service.api.controller.InventoryController;
 import com.retail.inventory.inventory_service.application.exception.ItemNotFoundException;
 import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
 import com.retail.inventory.inventory_service.application.exception.ValidationException;
@@ -12,7 +13,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 
-@RestControllerAdvice
+@RestControllerAdvice(assignableTypes = InventoryController.class)
 public class InventoryExceptionHandler {
 
     private Map<String, Object> error(String type, String msg) {
@@ -44,7 +45,6 @@ public class InventoryExceptionHandler {
                 .body(error("item_processing_error", ex.getMessage()));
     }
 
-    // unexpected errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGeneric(Exception ex) {
         return ResponseEntity

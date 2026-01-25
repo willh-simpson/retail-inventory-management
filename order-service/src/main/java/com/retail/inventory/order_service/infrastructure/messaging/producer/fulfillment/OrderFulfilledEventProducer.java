@@ -2,8 +2,8 @@ package com.retail.inventory.order_service.infrastructure.messaging.producer.ful
 
 import com.retail.inventory.common.messaging.Envelope;
 import com.retail.inventory.common.messaging.model.EventType;
-import com.retail.inventory.order_service.domain.model.event.EventVersion;
-import com.retail.inventory.order_service.domain.repository.event.EventVersionRepository;
+import com.retail.inventory.order_service.infrastructure.event.model.EventVersion;
+import com.retail.inventory.order_service.infrastructure.event.repository.EventVersionRepository;
 import com.retail.inventory.order_service.infrastructure.model.fulfillment.OrderFulfilledEvent;
 import com.retail.inventory.order_service.infrastructure.model.fulfillment.OrderFulfillmentFailedEvent;
 import com.retail.inventory.order_service.infrastructure.messaging.producer.EventProducer;

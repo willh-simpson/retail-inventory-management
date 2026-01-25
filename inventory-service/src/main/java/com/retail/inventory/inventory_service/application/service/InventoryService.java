@@ -1,6 +1,7 @@
 package com.retail.inventory.inventory_service.application.service;
 
 import com.retail.inventory.common.messaging.InventoryReservationStatus;
+import com.retail.inventory.common.messaging.model.EventType;
 import com.retail.inventory.inventory_service.api.dto.order.request.ReservationRequest;
 import com.retail.inventory.inventory_service.api.dto.order.response.ReservationResponse;
 import com.retail.inventory.inventory_service.api.dto.order.request.CommitRequest;
@@ -10,9 +11,11 @@ import com.retail.inventory.inventory_service.application.exception.ItemNotFound
 import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
 import com.retail.inventory.inventory_service.application.exception.ValidationException;
 import com.retail.inventory.inventory_service.domain.model.order.ReservationStatus;
+import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.InventoryAvailabilityUpdatedEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.InventoryReservationEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.ReservationReleasedEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.StockCommittedEventProducer;
+import com.retail.inventory.inventory_service.infrastructure.model.inventory.InventoryAvailabilityUpdatedEvent;
 import com.retail.inventory.inventory_service.infrastructure.model.inventory.InventorySnapshot;
 import com.retail.inventory.inventory_service.domain.model.inventory.InventoryItem;
 import com.retail.inventory.inventory_service.domain.model.inventory.Product;
@@ -42,6 +45,7 @@ public class InventoryService {
     private final InventoryReservationEventProducer reserveEventProducer;
     private final ReservationReleasedEventProducer releasedEventProducer;
     private final StockCommittedEventProducer commitEventProducer;
+    private final InventoryAvailabilityUpdatedEventProducer availabilityUpdatedEventProducer;
 
     public InventoryService(
             InventoryRepository invRepo,
@@ -50,7 +54,8 @@ public class InventoryService {
             InventoryEventProducer invEvent,
             InventoryReservationEventProducer reserveEventProducer,
             ReservationReleasedEventProducer releasedEventProducer,
-            StockCommittedEventProducer commitEventProducer
+            StockCommittedEventProducer commitEventProducer,
+            InventoryAvailabilityUpdatedEventProducer availabilityUpdatedEventProducer
     ) {
         this.invRepo = invRepo;
         this.productRepo = productRepo;
@@ -60,6 +65,7 @@ public class InventoryService {
         this.reserveEventProducer = reserveEventProducer;
         this.releasedEventProducer = releasedEventProducer;
         this.commitEventProducer = commitEventProducer;
+        this.availabilityUpdatedEventProducer = availabilityUpdatedEventProducer;
     }
 
     private InventoryItem fromRequestDto(InventoryRequest req) {
@@ -74,12 +80,6 @@ public class InventoryService {
                 );
 
         return new InventoryItem(req.id(), product, req.quantity(), req.location(), req.lastUpdated());
-    }
-
-    private InventoryItem publishInventoryEvent(InventoryItem item) {
-        invEventProducer.publish(InventorySnapshot.fromEntity(item));
-
-        return item;
     }
 
     /**
@@ -130,7 +130,14 @@ public class InventoryService {
         InventoryItem item = fromRequestDto(req);
         InventoryItem savedItem = invRepo.save(item);
 
-        return publishInventoryEvent(savedItem);
+        invEventProducer.publish(
+                InventorySnapshot.fromEntity(
+                        savedItem,
+                        getAvailableQuantity(savedItem.getProduct().getSku())
+                ),
+                EventType.INVENTORY_CREATED);
+
+        return savedItem;
     }
 
     @Transactional
@@ -195,6 +202,14 @@ public class InventoryService {
                             item.quantity()
                     )
             );
+
+            availabilityUpdatedEventProducer.publish(
+                    new InventoryAvailabilityUpdatedEvent(
+                            item.sku(),
+                            getAvailableQuantity(item.sku()),
+                            item.quantity()
+                    )
+            );
         }
 
         reserveRepo.saveAll(reservations);
@@ -230,8 +245,19 @@ public class InventoryService {
                 continue;
             }
 
+            // grabbing available quantity before releasing allows for simpler calculations for availability event producer
+            int availableQuantity = getAvailableQuantity(item.getSku());
+
             item.release();
             reserveRepo.save(item);
+
+            availabilityUpdatedEventProducer.publish(
+                    new InventoryAvailabilityUpdatedEvent(
+                            item.getSku(),
+                            availableQuantity + item.getQuantity(),
+                            availableQuantity - item.getQuantity()
+                    )
+            );
 
             wasReleased = true;
         }
@@ -296,7 +322,7 @@ public class InventoryService {
             goodItems.add(reservedItem);
         }
 
-        // if inventory has already been committed then treat it as a successful,
+        // if inventory has already been committed then treat it as successful,
         // but updatedQuantities should be an empty list in order to signal the items were already committed
         if (alreadyCommittedItems.size() == reservations.size()) {
             commitEventProducer.publish(
@@ -366,8 +392,17 @@ public class InventoryService {
 
             updatedQuantities.add(
                     new CommitResponse.CommitLineItem(
-                            item.getProduct().getSku(),
+                            reservedItem.getSku(), // item.getProduct().getSku() adds extra queries
                             item.getQuantity()
+                    )
+            );
+
+            int availableQuantity = getAvailableQuantity(reservedItem.getSku());
+            availabilityUpdatedEventProducer.publish(
+                    new InventoryAvailabilityUpdatedEvent(
+                            reservedItem.getSku(),
+                            availableQuantity,
+                            item.getQuantity() - availableQuantity
                     )
             );
         }

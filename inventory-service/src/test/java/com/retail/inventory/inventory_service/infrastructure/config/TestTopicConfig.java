@@ -34,6 +34,15 @@ public class TestTopicConfig {
     }
 
     @Bean
+    public NewTopic inventoryAvailabilityUpdatedTest() {
+        return TopicBuilder
+                .name(topics.inventoryAvailabilityUpdated())
+                .partitions(1)
+                .replicas(1)
+                .build();
+    }
+
+    @Bean
     public NewTopic orderFulfilledTest() {
         return TopicBuilder
                 .name(topics.orderFulfilled())

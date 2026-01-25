@@ -7,7 +7,7 @@ public class ItemNotFoundException extends RuntimeException {
     public static final String ITEM_RESERVATION = "reservation";
 
     public static final String TYPE_ID = "id";
-    public static final String TYPE_ORDER_ID = "orderid";
+    public static final String TYPE_ORDER_ID = "order_id";
     public static final String TYPE_NAME = "name";
     public static final String TYPE_SKU = "sku";
 

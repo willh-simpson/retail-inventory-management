@@ -1,6 +1,7 @@
 package com.retail.inventory.order_service.api.controller.advice;
 
 import com.retail.inventory.common.messaging.InventoryReservationStatus;
+import com.retail.inventory.order_service.api.controller.OrderController;
 import com.retail.inventory.order_service.domain.exception.ReservationFailedException;
 import com.retail.inventory.order_service.domain.exception.ValidationException;
 import org.springframework.http.HttpStatus;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Map;
 import java.util.Objects;
 
-@RestControllerAdvice
+@RestControllerAdvice(assignableTypes = OrderController.class)
 public class OrderExceptionHandler {
 
     @ExceptionHandler(ReservationFailedException.class)

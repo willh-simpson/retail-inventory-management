@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:15:///testdb
+    username: test
+    password: test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    generate-ddl: true
+
+  kafka:
+    autoconfigure:
+      exclude:
+        - org.springframework.boot.autoconfigure.kafka.KafkaStreamsAutoConfiguration
+
+    admin:
+      auto-create: false
+
+    listener:
+      auto-startup: false
+
+    consumer:
+      auto-offset-reset: earliest
+      group-id: ${random.uuid}
+      properties:
+        spring.json.trusted.packages: "*"
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    topics:
+      inventorySnapshots: snapshots.inventory.test
+      productSnapshots: snapshots.product.test
+
+      inventoryAvailabilityUpdated: inventory.availability.updated.test
+
+logging:
+  level:
+    org.testcontainers: INFO
+    org.springframework.test: INFO

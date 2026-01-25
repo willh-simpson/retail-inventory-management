@@ -16,6 +16,7 @@ import java.util.Map;
 
 @Configuration
 public class KafkaProducerConfig {
+
     @Bean
     public ProducerFactory<String, Envelope<?>> producerFactory(
             KafkaProperties properties,

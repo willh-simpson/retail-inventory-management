@@ -20,6 +20,7 @@
         <module>common</module>
         <module>inventory-service</module>
         <module>order-service</module>
+        <module>catalog-service</module>
     </modules>
 
     <dependencyManagement>
@@ -28,6 +29,14 @@
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
                 <version>2023.0.3</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>1.21.3</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

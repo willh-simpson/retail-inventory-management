@@ -24,10 +24,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc(addFilters = false)
 public class OrderControllerTest {
     @Autowired
-    MockMvc mvc;
+    private MockMvc mvc;
 
     @MockBean
-    OrderService orderService;
+    private OrderService orderService;
 
     private static final String URI = "/api/orders";
 

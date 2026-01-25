@@ -51,6 +51,7 @@ spring:
 
       reservedInventory: inventory.reservation.reserved.test
       reservationReleased: inventory.reservation.released.test
+      inventoryAvailabilityUpdated: inventory.availability.updated.test
 
       stockCommitted: inventory.stock.committed.test
       stockCommitmentFailed: inventory.stock.failed.commitment.test

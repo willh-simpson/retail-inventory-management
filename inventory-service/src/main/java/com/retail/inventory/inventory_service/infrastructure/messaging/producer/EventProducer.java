@@ -1,7 +1,7 @@
 package com.retail.inventory.inventory_service.infrastructure.messaging.producer;
 
-import com.retail.inventory.inventory_service.domain.model.event.EventVersion;
-import com.retail.inventory.inventory_service.domain.repository.event.EventVersionRepository;
+import com.retail.inventory.inventory_service.infrastructure.event.model.EventVersion;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.EventVersionRepository;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor

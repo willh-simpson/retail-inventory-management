@@ -3,11 +3,11 @@ package com.retail.inventory.inventory_service.infrastructure.integration.consum
 import com.retail.inventory.common.messaging.Envelope;
 import com.retail.inventory.inventory_service.api.dto.order.request.ReservationRequest;
 import com.retail.inventory.inventory_service.application.service.InventoryService;
-import com.retail.inventory.inventory_service.domain.model.event.ProcessedEvent;
+import com.retail.inventory.inventory_service.infrastructure.event.model.ProcessedEvent;
 import com.retail.inventory.inventory_service.domain.model.inventory.Category;
 import com.retail.inventory.inventory_service.domain.model.inventory.InventoryItem;
 import com.retail.inventory.inventory_service.domain.model.inventory.Product;
-import com.retail.inventory.inventory_service.domain.repository.event.ProcessedEventRepository;
+import com.retail.inventory.inventory_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.inventory_service.domain.repository.inventory.CategoryRepository;
 import com.retail.inventory.inventory_service.domain.repository.inventory.InventoryRepository;
 import com.retail.inventory.inventory_service.domain.repository.inventory.ProductRepository;

@@ -6,7 +6,7 @@ import com.retail.inventory.order_service.application.service.fulfillment.Fulfil
 import com.retail.inventory.order_service.application.service.order.OrderService;
 import com.retail.inventory.order_service.application.service.order.RetryService;
 import com.retail.inventory.order_service.domain.model.document.inventory.ProductSnapshot;
-import com.retail.inventory.order_service.domain.repository.event.ProcessedEventRepository;
+import com.retail.inventory.order_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.fulfillment.FulfillmentSnapshotRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.inventory.CategorySnapshotRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.inventory.InventorySnapshotRepository;
@@ -89,14 +89,14 @@ public class ProductEventConsumerIntegrationTest extends AbstractKafkaIntegratio
         Awaitility
                 .await()
                 .atMost(5, TimeUnit.SECONDS)
-                .untilAsserted(() -> {
+                .untilAsserted(() ->
                     verify(productSnapshotRepo).save(
                             argThat(snapshot ->
                                     snapshot.getSku().equals("00010001") &&
                                             snapshot.getPrice() == 9.99
                             )
-                    );
-                });
+                    )
+                );
     }
 
     @Test

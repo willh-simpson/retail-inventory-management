@@ -37,4 +37,14 @@ public class InventorySnapshot {
         this.lastUpdated = lastUpdated;
         this.version = version;
     }
+
+    public static InventorySnapshot failure(String productSku, ExceptionVersion failureType) {
+        return new InventorySnapshot(
+                productSku,
+                0,
+                "",
+                Instant.now(),
+                failureType.getVersion()
+        );
+    }
 }

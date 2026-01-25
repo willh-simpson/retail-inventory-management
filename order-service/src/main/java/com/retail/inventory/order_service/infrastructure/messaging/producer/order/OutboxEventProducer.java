@@ -2,11 +2,11 @@ package com.retail.inventory.order_service.infrastructure.messaging.producer.ord
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.retail.inventory.common.messaging.Envelope;
-import com.retail.inventory.order_service.domain.model.event.EventVersion;
-import com.retail.inventory.order_service.domain.model.event.OutboxEvent;
-import com.retail.inventory.order_service.domain.model.event.OutboxStatus;
-import com.retail.inventory.order_service.domain.repository.event.EventVersionRepository;
-import com.retail.inventory.order_service.domain.repository.event.OutboxEventRepository;
+import com.retail.inventory.order_service.infrastructure.event.model.EventVersion;
+import com.retail.inventory.order_service.infrastructure.event.model.OutboxEvent;
+import com.retail.inventory.order_service.infrastructure.event.model.OutboxStatus;
+import com.retail.inventory.order_service.infrastructure.event.repository.EventVersionRepository;
+import com.retail.inventory.order_service.infrastructure.event.repository.OutboxEventRepository;
 import com.retail.inventory.order_service.infrastructure.messaging.producer.EventProducer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
