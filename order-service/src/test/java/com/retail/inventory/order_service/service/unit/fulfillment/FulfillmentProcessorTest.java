@@ -4,7 +4,7 @@ import com.retail.inventory.order_service.api.dto.fulfillment.response.Fulfillme
 import com.retail.inventory.order_service.application.service.fulfillment.FulfillmentProcessor;
 import com.retail.inventory.order_service.domain.model.order.Order;
 import com.retail.inventory.order_service.domain.model.order.OrderItem;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

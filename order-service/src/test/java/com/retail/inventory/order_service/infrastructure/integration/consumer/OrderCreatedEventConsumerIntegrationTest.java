@@ -5,7 +5,7 @@ import com.retail.inventory.common.messaging.model.EventType;
 import com.retail.inventory.order_service.infrastructure.event.model.ProcessedEvent;
 import com.retail.inventory.order_service.domain.model.order.Order;
 import com.retail.inventory.order_service.domain.model.order.OrderItem;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import com.retail.inventory.order_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.order_service.domain.repository.order.OrderRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.fulfillment.FulfillmentSnapshotRepository;

@@ -6,7 +6,7 @@ import com.retail.inventory.order_service.api.dto.order.response.ReservationResp
 import com.retail.inventory.order_service.domain.exception.RetryException;
 import com.retail.inventory.order_service.domain.model.order.Order;
 import com.retail.inventory.order_service.domain.model.order.OrderRetry;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import com.retail.inventory.order_service.domain.repository.order.OrderRepository;
 import com.retail.inventory.order_service.domain.repository.order.RetryRepository;
 import com.retail.inventory.order_service.infrastructure.messaging.producer.order.OrderCreatedEventProducer;

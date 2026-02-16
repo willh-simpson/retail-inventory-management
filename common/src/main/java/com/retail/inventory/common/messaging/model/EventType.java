@@ -4,7 +4,6 @@ public enum EventType {
     // product events
     PRODUCT_CREATED,
     PRODUCT_UPDATED,
-    PRODUCT_PRICE_CHANGED,
 
     // inventory events
     INVENTORY_CREATED,
@@ -26,5 +25,9 @@ public enum EventType {
     // fulfillment events
     ORDER_FULFILLMENT_STARTED,
     ORDER_FULFILLED,
-    ORDER_FULFILLMENT_FAILED
+    ORDER_FULFILLMENT_FAILED,
+
+    // warehouse events
+    WAREHOUSE_FULFILLMENT_COMPLETED,
+    WAREHOUSE_ORDER_MANIFEST_SUBMITTED
 }

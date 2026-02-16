@@ -1,5 +1,6 @@
 package com.retail.inventory.inventory_service.domain.model.order;
 
+import com.retail.inventory.inventory_service.domain.model.order.metadata.ReservationStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

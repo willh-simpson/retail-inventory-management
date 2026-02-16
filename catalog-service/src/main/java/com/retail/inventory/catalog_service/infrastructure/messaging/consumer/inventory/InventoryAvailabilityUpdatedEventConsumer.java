@@ -41,7 +41,7 @@ public class InventoryAvailabilityUpdatedEventConsumer extends EventConsumer {
         InventoryAvailabilityUpdatedEvent event = mapper.convertValue(envelope.getPayload(), InventoryAvailabilityUpdatedEvent.class);
 
         if (isDuplicate(envelope.getEventId())) {
-            log.info("Ignoring stale InventoryAvailabilityUpdatedEvent for sku={}, event id={}", event.productSku(), envelope.getEventId());
+            log.info("Ignoring duplicate InventoryAvailabilityUpdatedEvent for sku={}, event id={}", event.productSku(), envelope.getEventId());
 
             return;
         }

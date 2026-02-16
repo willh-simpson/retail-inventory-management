@@ -1,7 +1,7 @@
 package com.retail.inventory.order_service.domain.model.document.fulfillment;
 
 import com.retail.inventory.order_service.api.dto.fulfillment.response.FulfillmentResult;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;

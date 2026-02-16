@@ -6,7 +6,7 @@ import com.retail.inventory.inventory_service.application.service.InventoryServi
 import com.retail.inventory.inventory_service.domain.model.inventory.Category;
 import com.retail.inventory.inventory_service.domain.model.inventory.InventoryItem;
 import com.retail.inventory.inventory_service.domain.model.inventory.Product;
-import com.retail.inventory.inventory_service.domain.model.order.ReservationStatus;
+import com.retail.inventory.inventory_service.domain.model.order.metadata.ReservationStatus;
 import com.retail.inventory.inventory_service.domain.model.order.ReservedInventory;
 import com.retail.inventory.inventory_service.domain.repository.inventory.CategoryRepository;
 import com.retail.inventory.inventory_service.domain.repository.inventory.InventoryRepository;

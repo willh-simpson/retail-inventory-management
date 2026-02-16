@@ -55,8 +55,6 @@ public class OrderFulfilledEventConsumer extends EventConsumer {
             return;
         }
 
-        log.info("EXECUTING COMMIT FOR ORDER ID = {}, EVENT ID = {}", event.orderId(), envelope.getEventId());
-
         CommitRequest req = new CommitRequest(
                 event.orderId(),
                 event.items().stream()

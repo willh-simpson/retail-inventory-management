@@ -1,4 +1,4 @@
-package com.retail.inventory.catalog_service.infrastructure.integration;
+package com.retail.inventory.catalog_service.infrastructure.integration.consumer;
 
 import com.retail.inventory.catalog_service.application.service.CatalogService;
 import com.retail.inventory.catalog_service.application.service.CategoryService;
@@ -12,6 +12,7 @@ import com.retail.inventory.catalog_service.infrastructure.config.TestTopicConfi
 import com.retail.inventory.catalog_service.infrastructure.config.TestTopicsProperties;
 import com.retail.inventory.catalog_service.infrastructure.event.model.ProcessedEvent;
 import com.retail.inventory.catalog_service.infrastructure.event.repository.ProcessedEventRepository;
+import com.retail.inventory.catalog_service.infrastructure.integration.AbstractKafkaIntegrationTest;
 import com.retail.inventory.catalog_service.infrastructure.model.inventory.InventorySnapshot;
 import com.retail.inventory.common.messaging.Envelope;
 import com.retail.inventory.common.messaging.model.EventType;

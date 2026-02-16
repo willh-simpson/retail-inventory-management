@@ -1,6 +1,7 @@
 package com.retail.inventory.order_service.domain.model.order;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -7,7 +7,7 @@ import com.retail.inventory.order_service.application.service.order.RetryService
 import com.retail.inventory.order_service.domain.model.order.Order;
 import com.retail.inventory.order_service.domain.model.order.OrderItem;
 import com.retail.inventory.order_service.domain.model.order.OrderRetry;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import com.retail.inventory.order_service.domain.repository.order.OrderRepository;
 import com.retail.inventory.order_service.domain.repository.order.RetryRepository;
 import com.retail.inventory.order_service.infrastructure.model.order.OrderCreatedEvent;

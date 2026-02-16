@@ -11,7 +11,7 @@ import com.retail.inventory.order_service.domain.repository.order.OrderStatusHis
 import com.retail.inventory.order_service.infrastructure.model.fulfillment.OrderFulfilledEvent;
 import com.retail.inventory.order_service.infrastructure.model.fulfillment.OrderFulfillmentFailedEvent;
 import com.retail.inventory.order_service.domain.model.order.Order;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import com.retail.inventory.order_service.domain.model.document.fulfillment.FulfillmentSnapshot;
 import com.retail.inventory.order_service.domain.repository.order.OrderRepository;
 import com.retail.inventory.order_service.domain.repository.snapshot.fulfillment.FulfillmentSnapshotRepository;

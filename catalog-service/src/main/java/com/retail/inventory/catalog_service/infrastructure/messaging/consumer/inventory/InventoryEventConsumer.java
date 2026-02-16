@@ -45,7 +45,7 @@ public class InventoryEventConsumer extends EventConsumer {
         InventorySnapshot event = mapper.convertValue(envelope.getPayload(), InventorySnapshot.class);
 
         if (isDuplicate(envelope.getEventId())) {
-            log.info("Ignoring stale InventorySnapshot for sku={}, event id={}", event.productSku(), envelope.getEventId());
+            log.info("Ignoring duplicate InventorySnapshot for sku={}, event id={}", event.productSku(), envelope.getEventId());
 
             return;
         }

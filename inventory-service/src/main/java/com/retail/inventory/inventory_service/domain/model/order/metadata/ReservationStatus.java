@@ -1,4 +1,4 @@
-package com.retail.inventory.inventory_service.domain.model.order;
+package com.retail.inventory.inventory_service.domain.model.order.metadata;
 
 public enum ReservationStatus {
     RESERVED,

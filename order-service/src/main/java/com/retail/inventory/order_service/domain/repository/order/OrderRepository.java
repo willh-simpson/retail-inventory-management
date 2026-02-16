@@ -1,7 +1,7 @@
 package com.retail.inventory.order_service.domain.repository.order;
 
 import com.retail.inventory.order_service.domain.model.order.Order;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

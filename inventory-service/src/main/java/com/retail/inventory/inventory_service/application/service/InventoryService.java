@@ -10,7 +10,7 @@ import com.retail.inventory.inventory_service.api.dto.order.response.CommitRespo
 import com.retail.inventory.inventory_service.application.exception.ItemNotFoundException;
 import com.retail.inventory.inventory_service.application.exception.ItemProcessingException;
 import com.retail.inventory.inventory_service.application.exception.ValidationException;
-import com.retail.inventory.inventory_service.domain.model.order.ReservationStatus;
+import com.retail.inventory.inventory_service.domain.model.order.metadata.ReservationStatus;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.inventory.InventoryAvailabilityUpdatedEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.InventoryReservationEventProducer;
 import com.retail.inventory.inventory_service.infrastructure.messaging.producer.order.ReservationReleasedEventProducer;
@@ -428,6 +428,26 @@ public class InventoryService {
                 updatedQuantities,
                 Collections.emptyMap()
         );
+    }
+
+    @Transactional
+    public InventoryItem replenishInventoryFromWarehouse(String sku, int replenishmentQuantity) {
+        if (replenishmentQuantity <= 0) {
+            throw new IllegalArgumentException("Replenished quantity must be greater than 0");
+        }
+
+        InventoryItem item = invRepo.findByProductSku(sku)
+                .orElseThrow(() ->
+                        new ItemNotFoundException(
+                                ItemNotFoundException.ITEM_INVENTORY,
+                                ItemNotFoundException.TYPE_SKU,
+                                sku
+                        )
+                );
+
+        item.setQuantity(item.getQuantity() + replenishmentQuantity);
+
+        return invRepo.save(item);
     }
 
     public int getAvailableQuantity(String sku) {

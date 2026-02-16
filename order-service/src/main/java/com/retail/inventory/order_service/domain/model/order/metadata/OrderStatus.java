@@ -1,4 +1,4 @@
-package com.retail.inventory.order_service.domain.model.order;
+package com.retail.inventory.order_service.domain.model.order.metadata;
 
 public enum OrderStatus {
     PENDING_RETRY,

@@ -4,6 +4,7 @@ import com.retail.inventory.common.messaging.Envelope;
 import com.retail.inventory.common.messaging.model.EventType;
 import com.retail.inventory.inventory_service.infrastructure.model.fulfillment.OrderFulfilledEvent;
 import com.retail.inventory.inventory_service.infrastructure.model.fulfillment.OrderFulfillmentFailedEvent;
+import com.retail.inventory.inventory_service.infrastructure.model.warehouse.WarehouseFulfillmentCompletedEvent;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
@@ -63,6 +64,21 @@ public final class TestEnvelopeFactory {
                                 )
                         )
                 )
+                .build();
+    }
+
+    public static Envelope<WarehouseFulfillmentCompletedEvent> warehouseFulfillmentCompleted(
+            String eventId,
+            WarehouseFulfillmentCompletedEvent payload,
+            Long version
+    ) {
+        return Envelope.<WarehouseFulfillmentCompletedEvent>builder()
+                .eventId(eventId)
+                .eventType(EventType.WAREHOUSE_FULFILLMENT_COMPLETED)
+                .aggregateKey("WAREHOUSE_FULFILLMENT:" + payload.fulfillmentManifestId())
+                .version(version)
+                .timestamp(Instant.now())
+                .payload(payload)
                 .build();
     }
 }

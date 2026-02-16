@@ -113,4 +113,13 @@ public class TestTopicConfig {
                 .replicas(1)
                 .build();
     }
+
+    @Bean
+    public NewTopic warehouseFulfillmentCompletedTest() {
+        return TopicBuilder
+                .name(topics.warehouseFulfillmentCompleted())
+                .partitions(1)
+                .replicas(1)
+                .build();
+    }
 }

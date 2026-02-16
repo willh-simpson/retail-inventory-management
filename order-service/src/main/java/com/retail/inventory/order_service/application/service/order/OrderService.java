@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.retail.inventory.order_service.api.dto.order.response.OrderStatusResponse;
 import com.retail.inventory.order_service.application.service.inventory.ProductService;
 import com.retail.inventory.order_service.domain.model.order.*;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import com.retail.inventory.order_service.domain.repository.order.OrderStatusHistoryRepository;
 import com.retail.inventory.order_service.domain.repository.order.RetryRepository;
 import com.retail.inventory.order_service.infrastructure.model.order.OrderCreatedEvent;

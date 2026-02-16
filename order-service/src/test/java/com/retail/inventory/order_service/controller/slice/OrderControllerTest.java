@@ -3,7 +3,7 @@ package com.retail.inventory.order_service.controller.slice;
 import com.retail.inventory.order_service.api.controller.OrderController;
 import com.retail.inventory.order_service.application.service.order.OrderService;
 import com.retail.inventory.order_service.domain.model.order.Order;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

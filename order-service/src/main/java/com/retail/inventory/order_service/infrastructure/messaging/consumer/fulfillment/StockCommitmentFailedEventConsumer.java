@@ -3,7 +3,7 @@ package com.retail.inventory.order_service.infrastructure.messaging.consumer.ful
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.retail.inventory.common.messaging.Envelope;
 import com.retail.inventory.order_service.domain.model.order.Order;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 import com.retail.inventory.order_service.infrastructure.event.repository.EventVersionRepository;
 import com.retail.inventory.order_service.infrastructure.event.repository.ProcessedEventRepository;
 import com.retail.inventory.order_service.domain.repository.order.OrderRepository;

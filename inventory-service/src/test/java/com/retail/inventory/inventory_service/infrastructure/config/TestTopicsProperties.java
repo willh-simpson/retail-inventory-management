@@ -19,6 +19,8 @@ public record TestTopicsProperties(
         String stockCommitted,
         String stockCommitmentFailed,
 
+        String warehouseFulfillmentCompleted,
+
         String outboxEvent
 ) {
 }

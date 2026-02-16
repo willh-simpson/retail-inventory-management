@@ -3,7 +3,7 @@ package com.retail.inventory.order_service.api.dto.order.response;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.retail.inventory.order_service.domain.model.order.Order;
 import com.retail.inventory.order_service.domain.model.order.OrderItem;
-import com.retail.inventory.order_service.domain.model.order.OrderStatus;
+import com.retail.inventory.order_service.domain.model.order.metadata.OrderStatus;
 
 import java.time.Instant;
 import java.util.List;

@@ -46,7 +46,7 @@ public class ProductEventConsumer extends EventConsumer {
         ProductSnapshot event = mapper.convertValue(envelope.getPayload(), ProductSnapshot.class);
 
         if (isDuplicate(envelope.getEventId())) {
-            log.info("Ignoring stale ProductSnapshot for sku={}, event id={}", event.sku(), envelope.getEventId());
+            log.info("Ignoring duplicate ProductSnapshot for sku={}, event id={}", event.sku(), envelope.getEventId());
 
             return;
         }
